@@ -1,0 +1,6 @@
+const CACHE='mi-entrenamiento-v2.0.1';
+const SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+const ASSETS=['./index.html','./style.css','./config.js','./rutina.js','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'})));try{await c.add(SDK)}catch{}await self.skipWaiting()})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('mi-entrenamiento-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
+self.addEventListener('fetch',event=>{const r=event.request,u=new URL(r.url);if(r.method!=='GET'||(u.origin!==self.location.origin&&r.url!==SDK))return;if(u.origin===self.location.origin&&r.mode!=='navigate'&&!ASSETS.some(a=>new URL(a,self.registration.scope).href===r.url))return;event.respondWith((async()=>{const c=await caches.open(CACHE);try{const response=await fetch(r);if(response.ok)await c.put(r,response.clone());return response}catch{const cached=await c.match(r);if(cached)return cached;if(r.mode==='navigate')return (await c.match('./index.html'))||Response.error();return Response.error()}})())});
